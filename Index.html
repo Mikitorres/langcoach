@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coach">
+<meta name="theme-color" content="#f97316">
+<title>Language Coach · Spanish & French</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; background: #fef3e7; color: #1f2937; }
+  body { min-height: 100vh; min-height: -webkit-fill-available; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  input { font-family: inherit; font-size: 16px; } /* 16px to prevent iOS zoom */
+
+  .app { max-width: 760px; margin: 0 auto; background: #fff; min-height: 100vh; display: flex; flex-direction: column; box-shadow: 0 0 40px rgba(0,0,0,0.05); }
+
+  /* Header */
+  .header { padding: calc(env(safe-area-inset-top) + 16px) 20px 16px; color: #fff; }
+  .header.es { background: linear-gradient(135deg, #f97316, #ec4899); }
+  .header.fr { background: linear-gradient(135deg, #3b82f6, #6366f1); }
+  .header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .header h1 { margin: 0; font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .header p { margin: 4px 0 0; font-size: 13px; opacity: 0.95; }
+
+  .lang-switch { display: flex; background: rgba(255,255,255,0.2); border-radius: 999px; padding: 3px; }
+  .lang-switch button { padding: 6px 14px; border-radius: 999px; color: #fff; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+  .lang-switch button.active { background: #fff; }
+  .header.es .lang-switch button.active { color: #ea580c; }
+  .header.fr .lang-switch button.active { color: #2563eb; }
+
+  /* Tabs */
+  .tabs { display: flex; background: #f9fafb; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; z-index: 10; }
+  .tabs button { flex: 1; padding: 14px 8px; font-size: 14px; font-weight: 500; color: #6b7280; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; }
+  .tabs button.active { background: #fff; color: #ea580c; border-bottom: 2px solid #f97316; }
+  .fr-mode .tabs button.active { color: #2563eb; border-bottom-color: #3b82f6; }
+  .tabs svg { width: 18px; height: 18px; }
+
+  /* Main */
+  main { flex: 1; padding: 20px; }
+
+  /* Section pills */
+  .pills { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .pill { padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 500; background: #fff7ed; color: #c2410c; transition: all 0.15s; }
+  .pill.active { background: #f97316; color: #fff; }
+  .fr-mode .pill { background: #eff6ff; color: #1d4ed8; }
+  .fr-mode .pill.active { background: #3b82f6; color: #fff; }
+
+  /* Cards */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  @media (max-width: 600px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; transition: box-shadow 0.15s; }
+  .card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .card-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #ea580c; margin-bottom: 4px; }
+  .fr-mode .tag { color: #2563eb; }
+  .es-text { font-size: 16px; font-weight: 500; color: #111827; }
+  .en-text { font-size: 13px; color: #6b7280; margin-top: 2px; }
+
+  .speak-btn { color: #f97316; padding: 6px; flex-shrink: 0; }
+  .speak-btn:hover { color: #c2410c; }
+  .fr-mode .speak-btn { color: #3b82f6; }
+  .fr-mode .speak-btn:hover { color: #1d4ed8; }
+  .speak-btn svg { width: 18px; height: 18px; }
+
+  .vocab-theme { font-size: 16px; font-weight: 700; color: #1f2937; margin: 18px 0 8px; }
+  .vocab-theme:first-child { margin-top: 0; }
+
+  .grammar-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .grammar-card h3 { margin: 0 0 4px; font-size: 17px; color: #111827; }
+  .grammar-card .rule { font-size: 13px; color: #6b7280; font-style: italic; margin-bottom: 10px; }
+  .example { background: #fff7ed; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .fr-mode .example { background: #eff6ff; }
+
+  /* Quiz */
+  .score-card { background: linear-gradient(90deg, #f97316, #ec4899); color: #fff; border-radius: 14px; padding: 18px; text-align: center; margin-bottom: 18px; }
+  .fr-mode .score-card { background: linear-gradient(90deg, #3b82f6, #6366f1); }
+  .score-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.9; }
+  .score-big { font-size: 36px; font-weight: 800; margin: 4px 0; }
+  .score-msg { font-size: 13px; opacity: 0.95; }
+
+  .q-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; margin-bottom: 12px; transition: all 0.2s; }
+  .q-card.correct { background: #f0fdf4; border-color: #86efac; }
+  .q-card.wrong { background: #fef2f2; border-color: #fca5a5; }
+  .q-label { font-size: 13px; font-weight: 700; color: #ea580c; }
+  .fr-mode .q-label { color: #2563eb; }
+  .q-prompt { color: #111827; margin-bottom: 4px; }
+  .q-hint { font-size: 12px; color: #6b7280; font-style: italic; }
+  .q-input { width: 100%; margin-top: 10px; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; transition: all 0.15s; }
+  .q-input:focus { outline: none; border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,0.15); }
+  .fr-mode .q-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+  .q-input:disabled { background: #f9fafb; }
+  .choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .choice { padding: 8px 14px; border: 1px solid #d1d5db; border-radius: 999px; font-size: 13px; background: #fff; color: #374151; font-weight: 500; }
+  .choice.selected { background: #f97316; color: #fff; border-color: #f97316; }
+  .fr-mode .choice.selected { background: #3b82f6; border-color: #3b82f6; }
+  .feedback { margin-top: 8px; font-size: 13px; font-weight: 500; }
+  .feedback.ok { color: #166534; }
+  .feedback.bad { color: #b91c1c; }
+
+  .submit-btn { width: 100%; padding: 14px; background: #f97316; color: #fff; border-radius: 10px; font-size: 15px; font-weight: 600; margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.15s; }
+  .submit-btn:hover { background: #ea580c; }
+  .submit-btn.reset { background: #1f2937; }
+  .submit-btn.reset:hover { background: #111827; }
+  .fr-mode .submit-btn { background: #3b82f6; }
+  .fr-mode .submit-btn:hover { background: #2563eb; }
+
+  /* Chat */
+  .chat { display: flex; flex-direction: column; height: calc(100vh - 200px); min-height: 500px; }
+  .chat-header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: #fff; }
+  .chat-header.es { background: linear-gradient(90deg, #fb923c, #f472b6); }
+  .chat-header.fr { background: linear-gradient(90deg, #60a5fa, #818cf8); }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
+  .chat-header.es .avatar { color: #f97316; }
+  .chat-header.fr .avatar { color: #3b82f6; }
+  .chat-header-info { flex: 1; }
+  .chat-header-info strong { font-size: 15px; }
+  .chat-header-info small { display: block; font-size: 11px; opacity: 0.9; }
+  .chat-header button { color: #fff; background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+  .chat-header button:hover { background: rgba(255,255,255,0.3); }
+
+  .messages { flex: 1; overflow-y: auto; padding: 14px; background: #f9fafb; -webkit-overflow-scrolling: touch; }
+  .msg { display: flex; margin-bottom: 10px; }
+  .msg.user { justify-content: flex-end; }
+  .bubble { max-width: 80%; padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.35; }
+  .msg.user .bubble { background: #f97316; color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot .bubble { background: #fff; border: 1px solid #e5e7eb; color: #111827; border-bottom-left-radius: 4px; }
+  .fr-mode .msg.user .bubble { background: #3b82f6; }
+  .bubble-en { font-size: 12px; opacity: 0.75; margin-top: 3px; }
+  .msg.user .bubble-en { color: #fff; }
+  .msg.bot .bubble-en { color: #6b7280; }
+  .bubble-row { display: flex; align-items: flex-start; gap: 6px; }
+  .bubble .speak-btn { padding: 0; }
+  .bubble .speak-btn svg { width: 14px; height: 14px; }
+
+  .quick-replies { display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; background: #fff; border-top: 1px solid #e5e7eb; -webkit-overflow-scrolling: touch; }
+  .quick-replies button { white-space: nowrap; padding: 6px 12px; background: #fff7ed; color: #c2410c; border-radius: 999px; font-size: 12px; font-weight: 500; }
+  .quick-replies button:hover { background: #ffedd5; }
+  .fr-mode .quick-replies button { background: #eff6ff; color: #1d4ed8; }
+  .fr-mode .quick-replies button:hover { background: #dbeafe; }
+
+  .chat-input { display: flex; gap: 8px; padding: 10px 12px calc(env(safe-area-inset-bottom) + 10px); background: #fff; border-top: 1px solid #e5e7eb; }
+  .chat-input input { flex: 1; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 999px; }
+  .chat-input input:focus { outline: none; border-color: #f97316; }
+  .fr-mode .chat-input input:focus { border-color: #3b82f6; }
+  .chat-input button { background: #f97316; color: #fff; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .chat-input button:hover { background: #ea580c; }
+  .fr-mode .chat-input button { background: #3b82f6; }
+  .fr-mode .chat-input button:hover { background: #2563eb; }
+  .chat-input svg { width: 18px; height: 18px; }
+
+  footer { padding: 10px; text-align: center; font-size: 11px; color: #9ca3af; border-top: 1px solid #f3f4f6; }
+
+  /* Settings modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+  .modal { background: #fff; border-radius: 14px; max-width: 420px; width: 100%; max-height: 90vh; overflow-y: auto; }
+  .modal-header { padding: 16px 20px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+  .modal-header h2 { margin: 0; font-size: 17px; color: #111827; }
+  .modal-header button { font-size: 22px; color: #9ca3af; padding: 0 4px; }
+  .modal-body { padding: 18px 20px; }
+  .modal-body label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin: 12px 0 4px; }
+  .modal-body input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+  .modal-body input:focus { outline: none; border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,0.15); }
+  .fr-mode .modal-body input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+  .modal-note { font-size: 12px; color: #6b7280; margin-top: 6px; line-height: 1.45; }
+  .modal-note a { color: #ea580c; text-decoration: underline; }
+  .fr-mode .modal-note a { color: #2563eb; }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; background: #f9fafb; padding: 12px 14px; border-radius: 10px; margin-top: 8px; }
+  .toggle-row strong { font-size: 14px; color: #111827; }
+  .toggle-row small { display: block; font-size: 12px; color: #6b7280; margin-top: 2px; }
+  .toggle { position: relative; width: 44px; height: 24px; background: #d1d5db; border-radius: 999px; transition: background 0.2s; flex-shrink: 0; }
+  .toggle.on { background: #f97316; }
+  .fr-mode .toggle.on { background: #3b82f6; }
+  .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
+  .toggle.on::after { transform: translateX(20px); }
+  .live-badge { display: inline-flex; align-items: center; gap: 4px; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .live-badge::before { content: ""; width: 6px; height: 6px; background: #22c55e; border-radius: 50%; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* Typing indicator */
+  .typing { display: inline-flex; gap: 3px; padding: 6px 0; }
+  .typing span { width: 7px; height: 7px; background: #9ca3af; border-radius: 50%; animation: bounce 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.15s; }
+  .typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+  .modal-save { width: 100%; margin-top: 16px; padding: 12px; background: #f97316; color: #fff; border-radius: 10px; font-weight: 600; font-size: 14px; }
+  .modal-save:hover { background: #ea580c; }
+  .fr-mode .modal-save { background: #3b82f6; }
+  .fr-mode .modal-save:hover { background: #2563eb; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+/* ==========================================================================
+   DATA — SPANISH & FRENCH
+   ========================================================================== */
+
+const LANGS = {
+  es: {
+    name: "Spanish",
+    flag: "🇲🇽",
+    level: "A1–A2 · Latin American",
+    partner: { name: "María", city: "Oaxaca", initial: "M" },
+    locale: "es-MX",
+    phrases: [
+      { es: "¿Qué tal?", en: "How's it going?", tag: "Opening" },
+      { es: "¿Cómo estás?", en: "How are you?", tag: "Opening" },
+      { es: "Mucho gusto.", en: "Nice to meet you.", tag: "Opening" },
+      { es: "¿De dónde eres?", en: "Where are you from?", tag: "Opening" },
+      { es: "¿En serio?", en: "Seriously?", tag: "Reaction" },
+      { es: "Claro que sí.", en: "Of course.", tag: "Reaction" },
+      { es: "No entiendo, ¿puedes repetir?", en: "I don't understand, can you repeat?", tag: "Help" },
+      { es: "¿Cómo se dice \"___\" en español?", en: "How do you say \"___\" in Spanish?", tag: "Help" },
+      { es: "Más despacio, por favor.", en: "Slower, please.", tag: "Help" },
+      { es: "No sé.", en: "I don't know.", tag: "Reaction" },
+      { es: "¿Cuánto cuesta?", en: "How much does it cost?", tag: "Doing" },
+      { es: "La cuenta, por favor.", en: "The check, please.", tag: "Doing" },
+      { es: "¿Dónde está el baño?", en: "Where's the bathroom?", tag: "Doing" },
+      { es: "¿Me puede ayudar?", en: "Can you help me?", tag: "Doing" },
+      { es: "Tengo una pregunta.", en: "I have a question.", tag: "Doing" },
+      { es: "Estoy cansado/a.", en: "I'm tired.", tag: "Human" },
+      { es: "Me encanta.", en: "I love it.", tag: "Human" },
+      { es: "Qué chistoso.", en: "How funny.", tag: "Human" },
+      { es: "Con permiso.", en: "Excuse me.", tag: "Human" },
+      { es: "Nos vemos.", en: "See you.", tag: "Human" }
+    ],
+    vocab: {
+      "Work": [
+        { es: "la reunión", en: "meeting" },
+        { es: "el jefe / la jefa", en: "boss" },
+        { es: "la fecha límite", en: "deadline" },
+        { es: "el correo", en: "email" },
+        { es: "pendiente", en: "pending" }
+      ],
+      "Social": [
+        { es: "el amigo / la amiga", en: "friend" },
+        { es: "la fiesta", en: "party" },
+        { es: "quedar", en: "to meet up" },
+        { es: "chévere / padre", en: "cool / awesome" },
+        { es: "el chisme", en: "gossip" }
+      ],
+      "Travel": [
+        { es: "el boleto", en: "ticket" },
+        { es: "la maleta", en: "suitcase" },
+        { es: "el alojamiento", en: "accommodation" },
+        { es: "perderse", en: "to get lost" },
+        { es: "barato / caro", en: "cheap / expensive" }
+      ]
+    },
+    grammar: [
+      { title: "Ser vs. Estar", rule: "Ser = identity/permanent. Estar = temporary state / location.",
+        examples: [
+          { es: "Soy de Polonia.", en: "I'm from Poland. (identity)" },
+          { es: "Estoy en casa.", en: "I'm at home. (location)" },
+          { es: "La sopa está caliente.", en: "The soup is hot. (temporary)" }
+        ]},
+      { title: "Present tense — regular verbs", rule: "Drop the -ar/-er/-ir and add yo/tú/él endings.",
+        examples: [
+          { es: "Yo hablo español un poquito.", en: "I speak a little Spanish." },
+          { es: "¿Tú hablas inglés?", en: "Do you speak English?" },
+          { es: "Ella habla muy rápido.", en: "She speaks very fast." }
+        ]},
+      { title: "Gustar — works backwards", rule: "\"I like pizza\" = \"Pizza is pleasing to me\".",
+        examples: [
+          { es: "Me gusta el café.", en: "I like coffee." },
+          { es: "Me gustan los tacos.", en: "I like tacos. (plural)" },
+          { es: "A mi jefe le gusta el silencio.", en: "My boss likes silence." }
+        ]},
+      { title: "Ir + a + infinitive (easy future)", rule: "Used constantly instead of the real future tense.",
+        examples: [
+          { es: "Voy a estudiar esta noche.", en: "I'm going to study tonight." },
+          { es: "Vamos a comer pronto.", en: "We're going to eat soon." },
+          { es: "¿Qué vas a hacer mañana?", en: "What are you going to do tomorrow?" }
+        ]},
+      { title: "Preterite (simple past)", rule: "Regular -ar verbs: -é, -aste, -ó.",
+        examples: [
+          { es: "Ayer hablé con mi mamá.", en: "Yesterday I talked to my mom." },
+          { es: "¿Qué cenaste anoche?", en: "What did you have for dinner last night?" },
+          { es: "Viajamos a México el año pasado.", en: "We traveled to Mexico last year." }
+        ]}
+    ],
+    quiz: [
+      { id: 1, type: "translate", prompt: "How much does it cost?", accepted: ["¿cuánto cuesta?", "cuánto cuesta"] },
+      { id: 2, type: "translate", prompt: "Can you help me?", accepted: ["¿me puede ayudar?", "me puede ayudar", "¿puedes ayudarme?", "puedes ayudarme"] },
+      { id: 3, type: "translate", prompt: "I'm tired. (male speaker)", accepted: ["estoy cansado"] },
+      { id: 4, type: "translate", prompt: "See you! (casual)", accepted: ["nos vemos", "¡nos vemos!"] },
+      { id: 5, type: "translate", prompt: "Slower, please.", accepted: ["más despacio, por favor", "más despacio por favor"] },
+      { id: 6, type: "fill", prompt: "Yo ___ de Polonia.", hint: "ser vs estar", accepted: ["soy"] },
+      { id: 7, type: "fill", prompt: "Nosotros ___ en la oficina.", hint: "ser vs estar", accepted: ["estamos"] },
+      { id: 8, type: "fill", prompt: "Ella ___ cansada hoy.", hint: "ser vs estar", accepted: ["está"] },
+      { id: 9, type: "fill", prompt: "Mi jefa ___ muy inteligente.", hint: "ser vs estar", accepted: ["es"] },
+      { id: 10, type: "fill", prompt: "La comida ___ fría.", hint: "ser vs estar", accepted: ["está"] },
+      { id: 11, type: "choice", prompt: "Me ___ los tacos.", options: ["gusta", "gustan"], accepted: ["gustan"] },
+      { id: 12, type: "choice", prompt: "¿Qué vas ___ hacer mañana?", options: ["a", "de", "en"], accepted: ["a"] },
+      { id: 13, type: "choice", prompt: "Ayer yo ___ con mi amigo.", options: ["hablé", "hablo", "hablaré"], accepted: ["hablé"] },
+      { id: 14, type: "fill", prompt: "___ quedamos el sábado? (When do we meet up?)", accepted: ["cuándo", "¿cuándo"] },
+      { id: 15, type: "fill", prompt: "Tengo mucho trabajo ___. (pending)", accepted: ["pendiente"] }
+    ],
+    quickReplies: ["Hola", "¿Cómo estás?", "Me llamo Karol", "Soy de Polonia", "Me encanta el café", "Nos vemos"],
+    chatRules: [
+      { match: /^(hola|buenas|buenos dias|buenos días|hey|hi|hello)/i, reply: { es: "¡Hola! ¡Qué gusto verte! ¿Cómo estás hoy?", en: "Hi! Great to see you! How are you today?" } },
+      { match: /cómo estás|como estas|how are you|qué tal|que tal/i, reply: { es: "Muy bien, gracias. ¿Y tú? ¿Qué tal tu día?", en: "Very well, thanks. And you? How's your day?" } },
+      { match: /(bien|good|great|genial|excelente)/i, reply: { es: "¡Me alegro mucho! Cuéntame algo de tu día.", en: "I'm so glad! Tell me something about your day." } },
+      { match: /(mal|bad|tired|cansad|not good)/i, reply: { es: "Ay, lo siento. A veces los días son así. ¿Quieres platicar un rato?", en: "Oh, I'm sorry. Sometimes days are like that. Want to chat a bit?" } },
+      { match: /(me llamo|my name is|i am|soy)\s+([a-zA-ZáéíóúñÁÉÍÓÚÑ]+)/i, replyFn: (m) => ({ es: "¡Mucho gusto, " + m[2] + "! Yo me llamo María. ¿De dónde eres?", en: "Nice to meet you, " + m[2] + "! My name is María. Where are you from?" }) },
+      { match: /(nombre|name|llamas)/i, reply: { es: "Me llamo María. ¿Y tú, cómo te llamas?", en: "My name is María. And you, what's your name?" } },
+      { match: /(de donde|de dónde|where.*from|soy de|i.*from|i'm from)/i, reply: { es: "Yo soy de Oaxaca, México. ¡Un lugar muy bonito! ¿Has viajado a México?", en: "I'm from Oaxaca, Mexico. A beautiful place! Have you traveled to Mexico?" } },
+      { match: /(café|cafe|coffee|tomar|drink)/i, reply: { es: "¡El café de olla es mi favorito! ¿Quieres la receta?", en: "Café de olla is my favorite! Want the recipe?" } },
+      { match: /(comida|comer|food|eat|hambre|hungry|taco|tamal)/i, reply: { es: "¿Tienes hambre? Los tamales de pollo aquí están buenísimos.", en: "Are you hungry? The chicken tamales here are amazing." } },
+      { match: /(gracias|thank)/i, reply: { es: "¡De nada! Con mucho gusto.", en: "You're welcome! My pleasure." } },
+      { match: /(adios|adiós|bye|nos vemos|chao)/i, reply: { es: "¡Nos vemos pronto! Cuídate mucho.", en: "See you soon! Take care." } },
+      { match: /(trabajo|work|job|jefe|oficina)/i, reply: { es: "¿En qué trabajas? A mí me gusta mucho mi trabajo en el café.", en: "What do you do? I really like my job at the café." } },
+      { match: /(amigo|friend|fiesta|party|quedar)/i, reply: { es: "¡Qué divertido! ¿Con quién vas a quedar?", en: "How fun! Who are you going to meet up with?" } },
+      { match: /(viaje|travel|boleto|maleta|vacation|vacaciones)/i, reply: { es: "¡Me encanta viajar! ¿A dónde quieres ir?", en: "I love to travel! Where do you want to go?" } },
+      { match: /(gusta|like|love|encanta)/i, reply: { es: "¡A mí también! Cuéntame más.", en: "Me too! Tell me more." } },
+      { match: /(no entiendo|don't understand|dont understand|repetir|repeat|slow)/i, reply: { es: "Claro, sin problema. Te lo digo más despacio.", en: "Sure, no problem. I'll say it slower." } }
+    ],
+    chatFallbacks: [
+      { es: "Interesante… ¿puedes contarme más?", en: "Interesting… can you tell me more?" },
+      { es: "Mmm, no entendí bien. ¿Puedes usar otras palabras?", en: "Hmm, I didn't quite get it. Can you use other words?" },
+      { es: "¡Vale! ¿Y qué más?", en: "Okay! And what else?" },
+      { es: "Ajá, te escucho.", en: "Uh-huh, I'm listening." }
+    ],
+    openingMsg: { es: "¡Hola! Soy María. Bienvenido al café. ¿Cómo te llamas?", en: "Hi! I'm María. Welcome to the café. What's your name?" },
+    resetMsg: { es: "¡Hola de nuevo! Empecemos otra vez. ¿Cómo estás?", en: "Hi again! Let's start over. How are you?" }
+  },
+
+  fr: {
+    name: "French",
+    flag: "🇫🇷",
+    level: "A0–A1 · Parisian",
+    partner: { name: "Léa", city: "Paris", initial: "L" },
+    locale: "fr-FR",
+    phrases: [
+      { es: "Bonjour", en: "Hello (formal/daytime)", tag: "Opening" },
+      { es: "Salut", en: "Hi (casual)", tag: "Opening" },
+      { es: "Comment ça va ?", en: "How's it going?", tag: "Opening" },
+      { es: "Enchanté(e)", en: "Nice to meet you.", tag: "Opening" },
+      { es: "Je m'appelle ___.", en: "My name is ___.", tag: "Opening" },
+      { es: "Oui / Non", en: "Yes / No", tag: "Reaction" },
+      { es: "S'il vous plaît", en: "Please (formal)", tag: "Doing" },
+      { es: "Merci beaucoup", en: "Thank you very much", tag: "Reaction" },
+      { es: "De rien", en: "You're welcome", tag: "Reaction" },
+      { es: "Pardon", en: "Excuse me / Sorry", tag: "Human" },
+      { es: "Je ne comprends pas.", en: "I don't understand.", tag: "Help" },
+      { es: "Parlez-vous anglais ?", en: "Do you speak English?", tag: "Help" },
+      { es: "Pouvez-vous répéter ?", en: "Can you repeat?", tag: "Help" },
+      { es: "Plus lentement, s'il vous plaît.", en: "Slower, please.", tag: "Help" },
+      { es: "Comment dit-on \"___\" en français ?", en: "How do you say \"___\" in French?", tag: "Help" },
+      { es: "Combien ça coûte ?", en: "How much does it cost?", tag: "Doing" },
+      { es: "L'addition, s'il vous plaît.", en: "The check, please.", tag: "Doing" },
+      { es: "Où sont les toilettes ?", en: "Where is the bathroom?", tag: "Doing" },
+      { es: "J'ai une question.", en: "I have a question.", tag: "Doing" },
+      { es: "Au revoir", en: "Goodbye", tag: "Human" }
+    ],
+    vocab: {
+      "Basics": [
+        { es: "bonjour", en: "hello" },
+        { es: "merci", en: "thank you" },
+        { es: "oui / non", en: "yes / no" },
+        { es: "s'il vous plaît", en: "please" },
+        { es: "au revoir", en: "goodbye" }
+      ],
+      "Social": [
+        { es: "un ami / une amie", en: "friend (m/f)" },
+        { es: "la famille", en: "family" },
+        { es: "un café", en: "a coffee / café" },
+        { es: "content(e)", en: "happy" },
+        { es: "fatigué(e)", en: "tired" }
+      ],
+      "Travel": [
+        { es: "le train", en: "train" },
+        { es: "l'hôtel", en: "the hotel" },
+        { es: "la gare", en: "train station" },
+        { es: "le billet", en: "ticket" },
+        { es: "la rue", en: "street" }
+      ]
+    },
+    grammar: [
+      { title: "Être (to be)", rule: "The most important verb. Memorize it like a song.",
+        examples: [
+          { es: "Je suis polonais(e).", en: "I am Polish." },
+          { es: "Tu es étudiant.", en: "You are a student." },
+          { es: "Elle est fatiguée.", en: "She is tired." }
+        ]},
+      { title: "Avoir (to have)", rule: "Used for possession AND for age/hunger (you HAVE 20 years).",
+        examples: [
+          { es: "J'ai vingt ans.", en: "I am 20 (I have 20 years)." },
+          { es: "Tu as un frère ?", en: "Do you have a brother?" },
+          { es: "Il a faim.", en: "He is hungry (He has hunger)." }
+        ]},
+      { title: "Articles: le / la / les / un / une", rule: "Every noun is masculine or feminine. Learn gender with each word.",
+        examples: [
+          { es: "Le café est bon.", en: "The coffee is good. (masculine)" },
+          { es: "J'ai une question.", en: "I have a question. (feminine)" },
+          { es: "Les enfants sont là.", en: "The children are here. (plural)" }
+        ]},
+      { title: "Regular -er verbs (parler, aimer)", rule: "The biggest verb group. Endings: -e, -es, -e, -ons, -ez, -ent.",
+        examples: [
+          { es: "Je parle français un peu.", en: "I speak a little French." },
+          { es: "Nous aimons Paris.", en: "We love Paris." },
+          { es: "Ils mangent au restaurant.", en: "They eat at the restaurant." }
+        ]},
+      { title: "Negation: ne ... pas", rule: "Wrap the verb with ne and pas. (ne → n' before a vowel.)",
+        examples: [
+          { es: "Je ne parle pas bien.", en: "I don't speak well." },
+          { es: "Elle n'aime pas le café.", en: "She doesn't like coffee." },
+          { es: "Nous ne comprenons pas.", en: "We don't understand." }
+        ]}
+    ],
+    quiz: [
+      { id: 1, type: "translate", prompt: "Hello (formal daytime greeting)", accepted: ["bonjour"] },
+      { id: 2, type: "translate", prompt: "Thank you very much", accepted: ["merci beaucoup"] },
+      { id: 3, type: "translate", prompt: "How much does it cost?", accepted: ["combien ça coûte ?", "combien ça coûte", "combien ca coute"] },
+      { id: 4, type: "translate", prompt: "I don't understand.", accepted: ["je ne comprends pas", "je ne comprends pas."] },
+      { id: 5, type: "translate", prompt: "Goodbye", accepted: ["au revoir"] },
+      { id: 6, type: "fill", prompt: "Je ___ polonais.", hint: "être (to be)", accepted: ["suis"] },
+      { id: 7, type: "fill", prompt: "Tu ___ étudiant.", hint: "être (to be)", accepted: ["es"] },
+      { id: 8, type: "fill", prompt: "Elle ___ fatiguée.", hint: "être (to be)", accepted: ["est"] },
+      { id: 9, type: "fill", prompt: "J'___ vingt ans.", hint: "avoir (to have)", accepted: ["ai"] },
+      { id: 10, type: "fill", prompt: "Il ___ faim.", hint: "avoir (to have)", accepted: ["a"] },
+      { id: 11, type: "choice", prompt: "J'ai ___ question.", options: ["un", "une", "le"], accepted: ["une"] },
+      { id: 12, type: "choice", prompt: "___ enfants sont là.", options: ["Le", "La", "Les"], accepted: ["Les"] },
+      { id: 13, type: "choice", prompt: "Nous ___ Paris.", options: ["aime", "aimes", "aimons"], accepted: ["aimons"] },
+      { id: 14, type: "choice", prompt: "Je ___ parle pas bien.", options: ["ne", "n'", "pas"], accepted: ["ne"] },
+      { id: 15, type: "choice", prompt: "Tu ___ français ?", options: ["parle", "parles", "parlez"], accepted: ["parles"] }
+    ],
+    quickReplies: ["Bonjour", "Ça va ?", "Je m'appelle Karol", "Je suis polonais", "J'aime le café", "Au revoir"],
+    chatRules: [
+      { match: /^(bonjour|salut|bonsoir|coucou|hi|hello|hey)/i, reply: { es: "Bonjour ! Enchantée. Comment tu t'appelles ?", en: "Hi! Nice to meet you. What's your name?" } },
+      { match: /(ça va|ca va|comment allez|how are you|comment vas)/i, reply: { es: "Ça va très bien, merci. Et toi ?", en: "I'm very well, thank you. And you?" } },
+      { match: /(bien|super|great|good|très bien|tres bien)/i, reply: { es: "Super ! Raconte-moi ta journée.", en: "Great! Tell me about your day." } },
+      { match: /(mal|bad|fatigué|fatigue|tired|pas bien)/i, reply: { es: "Oh non, je suis désolée. Tu veux parler un peu ?", en: "Oh no, I'm sorry. Do you want to chat a little?" } },
+      { match: /(je m'appelle|je suis|my name is|i am|i'm)\s+([a-zA-ZàâçéèêëîïôûùüÀÂÇÉÈÊËÎÏÔÛÙÜ]+)/i, replyFn: (m) => ({ es: "Enchantée, " + m[2] + " ! Moi, c'est Léa. D'où viens-tu ?", en: "Nice to meet you, " + m[2] + "! I'm Léa. Where are you from?" }) },
+      { match: /(nom|name|appelles)/i, reply: { es: "Je m'appelle Léa. Et toi ?", en: "My name is Léa. And you?" } },
+      { match: /(d'où|ou viens|where.*from|je suis de|je viens|i'm from|i am from)/i, reply: { es: "Je suis parisienne. Tu connais Paris ?", en: "I'm from Paris. Do you know Paris?" } },
+      { match: /(café|cafe|coffee|boire|drink)/i, reply: { es: "J'adore le café ! Tu en veux un ?", en: "I love coffee! Want one?" } },
+      { match: /(manger|food|eat|faim|hungry|croissant|pain)/i, reply: { es: "Tu as faim ? Les croissants ici sont délicieux.", en: "Are you hungry? The croissants here are delicious." } },
+      { match: /(merci|thank)/i, reply: { es: "De rien ! Avec plaisir.", en: "You're welcome! With pleasure." } },
+      { match: /(au revoir|bye|à bientôt|a bientot|ciao|goodbye)/i, reply: { es: "Au revoir ! À bientôt, j'espère.", en: "Goodbye! See you soon, I hope." } },
+      { match: /(travail|work|job|bureau)/i, reply: { es: "Tu fais quoi dans la vie ? Moi, j'adore travailler au café.", en: "What do you do for a living? I love working at the café." } },
+      { match: /(ami|friend|famille|family)/i, reply: { es: "C'est important, les amis et la famille. Parle-moi d'eux !", en: "Friends and family are important. Tell me about them!" } },
+      { match: /(voyage|travel|train|billet|hotel|gare|visit)/i, reply: { es: "J'adore voyager ! Où veux-tu aller ?", en: "I love to travel! Where do you want to go?" } },
+      { match: /(aime|like|love|j'adore|adore)/i, reply: { es: "Moi aussi ! Raconte-moi plus.", en: "Me too! Tell me more." } },
+      { match: /(comprends pas|comprend pas|don't understand|dont understand|répéter|repeter|lentement|slow)/i, reply: { es: "Pas de souci, je parle plus lentement.", en: "No worries, I'll speak slower." } }
+    ],
+    chatFallbacks: [
+      { es: "Intéressant… tu peux m'en dire plus ?", en: "Interesting… can you tell me more?" },
+      { es: "Hmm, je n'ai pas compris. Tu peux reformuler ?", en: "Hmm, I didn't get that. Can you rephrase?" },
+      { es: "D'accord ! Et quoi d'autre ?", en: "Okay! And what else?" },
+      { es: "Je t'écoute, continue.", en: "I'm listening, go on." }
+    ],
+    openingMsg: { es: "Bonjour ! Je m'appelle Léa. Bienvenue au café. Comment tu t'appelles ?", en: "Hi! I'm Léa. Welcome to the café. What's your name?" },
+    resetMsg: { es: "Rebonjour ! On recommence. Ça va ?", en: "Hi again! Let's start over. How are you?" }
+  }
+};
+
+/* ==========================================================================
+   STATE
+   ========================================================================== */
+
+const state = {
+  lang: "es",
+  tab: "learn",
+  section: "phrases",
+  quizAnswers: {},
+  quizResults: {},
+  quizSubmitted: false,
+  messages: [],
+  input: "",
+  showEn: true,
+  showSettings: false,
+  settings: { apiKey: "", liveMode: false },
+  isTyping: false
+};
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem("coach_settings");
+    if (raw) state.settings = { ...state.settings, ...JSON.parse(raw) };
+  } catch (e) {}
+}
+function saveSettings() {
+  try { localStorage.setItem("coach_settings", JSON.stringify(state.settings)); } catch (e) {}
+}
+
+function resetQuiz() {
+  state.quizAnswers = {};
+  state.quizResults = {};
+  state.quizSubmitted = false;
+}
+function resetChat() {
+  const L = LANGS[state.lang];
+  state.messages = [{ from: "bot", es: L.openingMsg.es, en: L.openingMsg.en }];
+}
+
+/* ==========================================================================
+   HELPERS
+   ========================================================================== */
+
+function normalize(s) {
+  return (s || "")
+    .toLowerCase().trim()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[.,!?¿¡"'«»]/g, "")
+    .replace(/\s+/g, " ");
+}
+function checkAnswer(u, accepted) {
+  const n = normalize(u);
+  return accepted.some(a => normalize(a) === n);
+}
+function speak(text, locale) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = locale || "es-MX";
+  u.rate = 0.9;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function getChatReply(text) {
+  const L = LANGS[state.lang];
+  for (const rule of L.chatRules) {
+    const m = text.match(rule.match);
+    if (m) return rule.replyFn ? rule.replyFn(m) : rule.reply;
+  }
+  return L.chatFallbacks[Math.floor(Math.random() * L.chatFallbacks.length)];
+}
+
+/* ==========================================================================
+   ICONS (inline SVG)
+   ========================================================================== */
+
+const ICONS = {
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  volume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+  reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
+  sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-5.1 2L13 18l-1-5.8L7 10l5.1-2z"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+};
+
+/* ==========================================================================
+   RENDER
+   ========================================================================== */
+
+function render() {
+  const L = LANGS[state.lang];
+  const app = document.getElementById("app");
+  app.className = "app " + (state.lang === "fr" ? "fr-mode" : "es-mode");
+
+  app.innerHTML =
+    renderHeader(L) +
+    renderTabs() +
+    '<main>' + renderTab(L) + '</main>' +
+    '<footer>Your partner is a scripted practice buddy · Tap 🔊 for audio</footer>';
+
+  // Auto-scroll chat
+  const msgsEl = document.querySelector(".messages");
+  if (msgsEl) msgsEl.scrollTop = msgsEl.scrollHeight;
+
+  attachHandlers();
+}
+
+function renderHeader(L) {
+  return '<header class="header ' + state.lang + '">' +
+    '<div class="header-top">' +
+      '<div>' +
+        '<h1>' + ICONS.sparkle + ' Language Coach</h1>' +
+        '<p>' + L.flag + ' ' + L.name + ' · ' + L.level + '</p>' +
+      '</div>' +
+      '<div class="lang-switch">' +
+        '<button data-lang="es" class="' + (state.lang==="es"?"active":"") + '">🇲🇽 ES</button>' +
+        '<button data-lang="fr" class="' + (state.lang==="fr"?"active":"") + '">🇫🇷 FR</button>' +
+      '</div>' +
+    '</div>' +
+  '</header>';
+}
+
+function renderTabs() {
+  const t = state.tab;
+  return '<nav class="tabs">' +
+    '<button data-tab="learn" class="' + (t==="learn"?"active":"") + '">' + ICONS.book + ' Learn</button>' +
+    '<button data-tab="quiz" class="' + (t==="quiz"?"active":"") + '">' + ICONS.check + ' Quiz</button>' +
+    '<button data-tab="chat" class="' + (t==="chat"?"active":"") + '">' + ICONS.chat + ' Chat</button>' +
+  '</nav>';
+}
+
+function renderTab(L) {
+  if (state.tab === "learn") return renderLearn(L);
+  if (state.tab === "quiz") return renderQuiz(L);
+  if (state.tab === "chat") return renderChat(L);
+  return "";
+}
+
+function renderLearn(L) {
+  const sec = state.section;
+  let content = "";
+
+  if (sec === "phrases") {
+    content = '<div class="grid2">' + L.phrases.map((p,i) =>
+      '<div class="card"><div class="card-row">' +
+        '<div><div class="tag">' + esc(p.tag) + '</div>' +
+        '<div class="es-text">' + esc(p.es) + '</div>' +
+        '<div class="en-text">' + esc(p.en) + '</div></div>' +
+        '<button class="speak-btn" data-speak="' + esc(p.es) + '">' + ICONS.volume + '</button>' +
+      '</div></div>'
+    ).join("") + '</div>';
+  } else if (sec === "vocab") {
+    content = Object.entries(L.vocab).map(([theme, words]) =>
+      '<div class="vocab-theme">' + esc(theme) + '</div>' +
+      '<div class="grid3">' + words.map(w =>
+        '<div class="card"><div class="card-row">' +
+          '<div><div class="es-text">' + esc(w.es) + '</div>' +
+          '<div class="en-text">' + esc(w.en) + '</div></div>' +
+          '<button class="speak-btn" data-speak="' + esc(w.es) + '">' + ICONS.volume + '</button>' +
+        '</div></div>'
+      ).join("") + '</div>'
+    ).join("");
+  } else {
+    content = L.grammar.map(g =>
+      '<div class="grammar-card"><h3>' + esc(g.title) + '</h3>' +
+      '<div class="rule">' + esc(g.rule) + '</div>' +
+      g.examples.map(ex =>
+        '<div class="example"><div><div class="es-text">' + esc(ex.es) + '</div>' +
+        '<div class="en-text">' + esc(ex.en) + '</div></div>' +
+        '<button class="speak-btn" data-speak="' + esc(ex.es) + '">' + ICONS.volume + '</button></div>'
+      ).join("") + '</div>'
+    ).join("");
+  }
+
+  return '<div class="pills">' +
+    '<button class="pill ' + (sec==="phrases"?"active":"") + '" data-section="phrases">Phrases</button>' +
+    '<button class="pill ' + (sec==="vocab"?"active":"") + '" data-section="vocab">Vocabulary</button>' +
+    '<button class="pill ' + (sec==="grammar"?"active":"") + '" data-section="grammar">Grammar</button>' +
+  '</div>' + content;
+}
+
+function renderQuiz(L) {
+  const submitted = state.quizSubmitted;
+  const score = Object.values(state.quizResults).filter(Boolean).length;
+  const total = L.quiz.length;
+
+  let scoreCard = "";
+  if (submitted) {
+    let msg;
+    if (score === total) msg = "¡Perfecto! / Parfait! You nailed it. 🎉";
+    else if (score >= total * 0.7) msg = "Solid week. Review the misses and try again.";
+    else if (score >= total * 0.4) msg = "Good start — keep practicing out loud.";
+    else msg = "No stress — review the Learn tab and try again.";
+    scoreCard = '<div class="score-card">' +
+      '<div class="score-label">Your Score</div>' +
+      '<div class="score-big">' + score + ' / ' + total + '</div>' +
+      '<div class="score-msg">' + msg + '</div>' +
+    '</div>';
+  }
+
+  const qs = L.quiz.map((q,i) => {
+    const ua = state.quizAnswers[q.id] || "";
+    const res = state.quizResults[q.id];
+    const cls = res === true ? "correct" : (submitted && res === false ? "wrong" : "");
+
+    let input;
+    if (q.type === "choice") {
+      input = '<div class="choices">' + q.options.map(o =>
+        '<button class="choice ' + (ua===o?"selected":"") + '" data-qid="' + q.id + '" data-choice="' + esc(o) + '"' + (submitted?" disabled":"") + '>' + esc(o) + '</button>'
+      ).join("") + '</div>';
+    } else {
+      input = '<input class="q-input" data-qid="' + q.id + '" type="text" value="' + esc(ua) + '" placeholder="Type your answer…"' + (submitted?" disabled":"") + ' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />';
+    }
+
+    let feedback = "";
+    if (res === true) feedback = '<div class="feedback ok">✓ Correct!</div>';
+    else if (submitted && res === false) feedback = '<div class="feedback bad">Correct: ' + esc(q.accepted[0]) + '</div>';
+
+    return '<div class="q-card ' + cls + '">' +
+      '<div><span class="q-label">Q' + (i+1) + '.</span> <span class="q-prompt">' + esc(q.prompt) + '</span></div>' +
+      (q.hint ? '<div class="q-hint">hint: ' + esc(q.hint) + '</div>' : "") +
+      input + feedback +
+    '</div>';
+  }).join("");
+
+  const btn = submitted
+    ? '<button class="submit-btn reset" data-action="reset-quiz">' + ICONS.reset + ' Try again</button>'
+    : '<button class="submit-btn" data-action="submit-quiz">' + ICONS.check + ' Check my answers</button>';
+
+  return scoreCard + qs + btn;
+}
+
+function renderChat(L) {
+  const p = L.partner;
+  const live = state.settings.liveMode && state.settings.apiKey;
+  const msgs = state.messages.map(m => {
+    const isUser = m.from === "user";
+    if (m.typing) {
+      return '<div class="msg bot"><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div></div>';
+    }
+    const speakBtn = !isUser ? '<button class="speak-btn" data-speak="' + esc(m.es) + '">' + ICONS.volume + '</button>' : '';
+    const enLine = (state.showEn && m.en) ? '<div class="bubble-en">' + esc(m.en) + '</div>' : '';
+    return '<div class="msg ' + (isUser?"user":"bot") + '">' +
+      '<div class="bubble"><div class="bubble-row"><div>' + esc(m.es) + '</div>' + speakBtn + '</div>' + enLine + '</div>' +
+    '</div>';
+  }).join("");
+
+  const quick = L.quickReplies.map(q =>
+    '<button data-quick="' + esc(q) + '">' + esc(q) + '</button>'
+  ).join("");
+
+  const liveBadge = live ? '<span class="live-badge">Live AI</span>' : '';
+  const statusLine = live ? "live AI · " + p.city : "scripted · " + p.city;
+
+  let settingsModal = "";
+  if (state.showSettings) {
+    settingsModal = '<div class="modal-backdrop" data-action="close-settings">' +
+      '<div class="modal" onclick="event.stopPropagation()">' +
+        '<div class="modal-header">' +
+          '<h2>Settings</h2>' +
+          '<button data-action="close-settings">×</button>' +
+        '</div>' +
+        '<div class="modal-body">' +
+          '<div class="toggle-row">' +
+            '<div><strong>Live AI mode</strong><small>Chat powered by Claude Haiku</small></div>' +
+            '<div class="toggle ' + (state.settings.liveMode ? "on" : "") + '" data-action="toggle-live"></div>' +
+          '</div>' +
+          '<label>Anthropic API key</label>' +
+          '<input id="api-key-input" type="password" placeholder="sk-ant-…" value="' + esc(state.settings.apiKey) + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />' +
+          '<div class="modal-note">' +
+            'Get a free key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Your key is stored only on this device (localStorage) and sent directly to Anthropic\'s API — never to anyone else.' +
+          '</div>' +
+          '<button class="modal-save" data-action="save-settings">Save & Close</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  return '<div class="chat">' +
+    '<div class="chat-header ' + state.lang + '">' +
+      '<div class="avatar">' + p.initial + '</div>' +
+      '<div class="chat-header-info"><strong>' + p.name + ' ' + liveBadge + '</strong><small>' + statusLine + '</small></div>' +
+      '<button data-action="toggle-en">' + (state.showEn ? "Hide EN" : "Show EN") + '</button>' +
+      '<button data-action="open-settings" title="Settings">' + ICONS.settings + '</button>' +
+      '<button data-action="reset-chat">' + ICONS.reset + '</button>' +
+    '</div>' +
+    '<div class="messages">' + msgs + '</div>' +
+    '<div class="quick-replies">' + quick + '</div>' +
+    '<form class="chat-input" id="chat-form">' +
+      '<input id="chat-input-box" type="text" value="' + esc(state.input) + '" placeholder="' + (live ? "Chat freely…" : "Type a message…") + '" autocomplete="off" ' + (state.isTyping ? "disabled" : "") + ' />' +
+      '<button type="submit" ' + (state.isTyping ? "disabled" : "") + '>' + ICONS.send + '</button>' +
+    '</form>' +
+  '</div>' + settingsModal;
+}
+
+/* ==========================================================================
+   EVENT HANDLERS
+   ========================================================================== */
+
+function attachHandlers() {
+  // Language switch
+  document.querySelectorAll("[data-lang]").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const newLang = btn.dataset.lang;
+      if (newLang === state.lang) return;
+      state.lang = newLang;
+      resetQuiz();
+      resetChat();
+      render();
+    });
+  });
+
+  // Tab switch
+  document.querySelectorAll("[data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.tab = btn.dataset.tab;
+      if (state.tab === "chat" && state.messages.length === 0) resetChat();
+      render();
+    });
+  });
+
+  // Section switch
+  document.querySelectorAll("[data-section]").forEach(btn => {
+    btn.addEventListener("click", () => { state.section = btn.dataset.section; render(); });
+  });
+
+  // Speak buttons
+  document.querySelectorAll("[data-speak]").forEach(btn => {
+    btn.addEventListener("click", e => { e.stopPropagation(); speak(btn.dataset.speak, LANGS[state.lang].locale); });
+  });
+
+  // Quiz inputs (text) — persist typing without re-render on every keystroke
+  document.querySelectorAll(".q-input").forEach(inp => {
+    inp.addEventListener("input", e => { state.quizAnswers[inp.dataset.qid] = inp.value; });
+  });
+
+  // Quiz choices
+  document.querySelectorAll("[data-choice]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (state.quizSubmitted) return;
+      state.quizAnswers[btn.dataset.qid] = btn.dataset.choice;
+      render();
+    });
+  });
+
+  // Submit / reset quiz
+  document.querySelectorAll("[data-action='submit-quiz']").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const L = LANGS[state.lang];
+      L.quiz.forEach(q => {
+        state.quizResults[q.id] = checkAnswer(state.quizAnswers[q.id] || "", q.accepted);
+      });
+      state.quizSubmitted = true;
+      render();
+    });
+  });
+  document.querySelectorAll("[data-action='reset-quiz']").forEach(btn => {
+    btn.addEventListener("click", () => { resetQuiz(); render(); });
+  });
+
+  // Chat controls
+  document.querySelectorAll("[data-action='toggle-en']").forEach(btn => {
+    btn.addEventListener("click", () => { state.showEn = !state.showEn; render(); });
+  });
+  document.querySelectorAll("[data-action='reset-chat']").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const L = LANGS[state.lang];
+      state.messages = [{ from: "bot", es: L.resetMsg.es, en: L.resetMsg.en }];
+      render();
+    });
+  });
+  document.querySelectorAll("[data-quick]").forEach(btn => {
+    btn.addEventListener("click", () => sendMessage(btn.dataset.quick));
+  });
+
+  // Settings
+  document.querySelectorAll("[data-action='open-settings']").forEach(btn => {
+    btn.addEventListener("click", () => { state.showSettings = true; render(); });
+  });
+  document.querySelectorAll("[data-action='close-settings']").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) { state.showSettings = false; render(); }
+    });
+  });
+  document.querySelectorAll("[data-action='toggle-live']").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.settings.liveMode = !state.settings.liveMode;
+      saveSettings();
+      render();
+    });
+  });
+  document.querySelectorAll("[data-action='save-settings']").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const keyInput = document.getElementById("api-key-input");
+      if (keyInput) state.settings.apiKey = keyInput.value.trim();
+      saveSettings();
+      state.showSettings = false;
+      render();
+    });
+  });
+
+  // Chat form
+  const form = document.getElementById("chat-form");
+  if (form) {
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const box = document.getElementById("chat-input-box");
+      const text = box.value.trim();
+      if (!text) return;
+      box.value = "";
+      state.input = "";
+      sendMessage(text);
+    });
+  }
+}
+
+function sendMessage(text) {
+  if (state.isTyping) return;
+  state.messages.push({ from: "user", es: text });
+
+  const live = state.settings.liveMode && state.settings.apiKey;
+  if (live) {
+    state.isTyping = true;
+    state.messages.push({ from: "bot", typing: true });
+    render();
+    callAI().then(reply => {
+      // remove typing placeholder
+      state.messages = state.messages.filter(m => !m.typing);
+      state.messages.push({ from: "bot", es: reply.es, en: reply.en });
+      state.isTyping = false;
+      render();
+    }).catch(err => {
+      state.messages = state.messages.filter(m => !m.typing);
+      state.messages.push({
+        from: "bot",
+        es: "⚠️ " + (err.message || "Couldn't reach Anthropic. Check your key and connection."),
+        en: "Live AI error — check Settings."
+      });
+      state.isTyping = false;
+      render();
+    });
+  } else {
+    render();
+    setTimeout(() => {
+      const reply = getChatReply(text);
+      state.messages.push({ from: "bot", es: reply.es, en: reply.en });
+      render();
+    }, 500);
+  }
+}
+
+function buildSystemPrompt() {
+  const L = LANGS[state.lang];
+  const isFr = state.lang === "fr";
+  const langName = isFr ? "French (standard Parisian)" : "Spanish (Latin American / Mexican)";
+  const level = isFr ? "absolute beginner (A0–A1)" : "beginner (A1–A2)";
+  const persona = isFr
+    ? "You are Léa, a warm, patient Parisian server at a small café in Paris."
+    : "You are María, a warm, patient server at a small café in Oaxaca, Mexico.";
+  return persona + "\n\n" +
+    "You are chatting with Karol, a Polish learner practicing " + langName + " at " + level + " level.\n\n" +
+    "STRICT RESPONSE FORMAT — always reply with exactly two lines:\n" +
+    "Line 1: Your reply in " + langName + ", 1–2 short sentences using beginner-level vocabulary.\n" +
+    "Line 2: 'EN: ' followed by the English translation of line 1.\n\n" +
+    "Rules:\n" +
+    "- Stay in character. Never break the fourth wall.\n" +
+    "- Keep things simple. Short sentences. Common words only.\n" +
+    "- Be curious and encouraging. Ask a short follow-up question to keep the conversation going.\n" +
+    "- If Karol makes a noticeable mistake, you may gently correct it once, then continue.\n" +
+    "- Never output stage directions, markdown, emoji lists, or multi-paragraph responses.\n" +
+    "- If Karol writes in English, gently encourage the target language but still respond in character.";
+}
+
+async function callAI() {
+  const key = state.settings.apiKey;
+  if (!key) throw new Error("No API key set. Open Settings to add one.");
+
+  // Build message history from state.messages (excluding the most recent typing placeholder)
+  const history = state.messages
+    .filter(m => !m.typing)
+    .map(m => {
+      if (m.from === "user") return { role: "user", content: m.es };
+      // Reconstruct bot's original two-line format for context continuity
+      const content = m.en ? (m.es + "\nEN: " + m.en) : m.es;
+      return { role: "assistant", content };
+    });
+
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({
+      model: "claude-haiku-4-5-20251001",
+      max_tokens: 300,
+      system: buildSystemPrompt(),
+      messages: history
+    })
+  });
+
+  if (!res.ok) {
+    let detail = "";
+    try { const j = await res.json(); detail = j.error?.message || ""; } catch (e) {}
+    if (res.status === 401) throw new Error("Invalid API key. Check Settings.");
+    if (res.status === 429) throw new Error("Rate limited — slow down a bit.");
+    throw new Error("API error (" + res.status + "). " + detail);
+  }
+
+  const data = await res.json();
+  const text = (data.content?.[0]?.text || "").trim();
+
+  // Parse "Spanish line\nEN: English line" format
+  const enIdx = text.search(/\n\s*EN\s*:/i);
+  if (enIdx !== -1) {
+    const es = text.slice(0, enIdx).trim();
+    const en = text.slice(enIdx).replace(/^\s*\n?\s*EN\s*:\s*/i, "").trim();
+    return { es, en };
+  }
+  return { es: text, en: "" };
+}
+
+/* ==========================================================================
+   INIT
+   ========================================================================== */
+
+loadSettings();
+resetChat();
+render();
+</script>
+</body>
+</html>
